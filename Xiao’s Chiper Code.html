@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xiao’s Chiper Code</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f4ef;--card:#fff;--ink:#1d1b24;--mute:#6b6878;--line:#e2dfd6;--acc:#6d3fd6;--acc2:#e8557a;--chip:#efeafc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13111a;--card:#1c1926;--ink:#eeeaf8;--mute:#9a96ab;--line:#2f2b3d;--acc:#a98bff;--acc2:#ff7a9c;--chip:#2a2442}}
+:root[data-theme="dark"]{--bg:#13111a;--card:#1c1926;--ink:#eeeaf8;--mute:#9a96ab;--line:#2f2b3d;--acc:#a98bff;--acc2:#ff7a9c;--chip:#2a2442}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{margin:0;font-size:1.6rem;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mute);font-size:.9rem;margin:2px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+.tab,.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;cursor:pointer}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:hover,.tab:hover{filter:brightness(.96)}
+textarea,input[type=text],input[type=number],select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:130px;resize:vertical}
+.out{min-height:130px;white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label.s{font-size:.85rem;color:var(--mute);display:flex;gap:6px;align-items:center}
+label.s select{width:auto;padding:6px 10px}
+h2{font-size:1rem;margin:0 0 8px}
+.stat{color:var(--mute);font-size:.85rem}
+.tbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.cell{background:var(--chip);border-radius:10px;padding:6px 10px;font-size:.9rem;display:flex;justify-content:space-between;gap:8px;cursor:pointer}
+.cell b{color:var(--acc)}
+.hist{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+.h{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.85rem;cursor:pointer}
+.h small{color:var(--mute)}
+.panel{display:none}.panel.on{display:block}
+.note{font-size:.82rem;color:var(--mute);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.9rem;opacity:0;pointer-events:none;transition:.2s}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>🔐 <span>Xiao’s Chiper Code</span></h1><p class="sub" data-i="sub">A cipher generator &amp; translator by Xiao: letters and numbers up to 9999.</p></div>
+  <div class="row" style="margin:0"><select id="lang" style="width:auto;padding:6px 10px" aria-label="Language"><option value="en">English</option><option value="id">Bahasa Indonesia</option></select><button class="btn" id="theme">🌓</button></div>
+</header>
+
+<div class="tabs" id="tabs">
+  <button class="tab on" data-t="tr" data-i="tTr">Translator</button>
+  <button class="tab" data-t="gen" data-i="tGen">Generator</button>
+  <button class="tab" data-t="num" data-i="tNum">Number Converter</button>
+  <button class="tab" data-t="tab" data-i="tTab">Code Table</button>
+</div>
+
+<section class="panel on" id="p-tr">
+  <div class="card">
+    <div class="row">
+      <label class="s"><span data-i="mode">Mode</span>
+        <select id="mode"><option value="enc" data-i="enc">Text → Cipher</option><option value="dec" data-i="dec">Cipher → Text</option></select>
+      </label>
+      <label class="s"><span data-i="sepL">Letter separator</span>
+        <select id="sep"><option value="-" data-i="sepD">Dash “-”</option><option value=" " data-i="sepS">Space</option><option value="" data-i="sepN">No separator</option></select>
+      </label>
+      <label class="s"><input type="checkbox" id="upper"> <span data-i="upper">UPPERCASE</span></label>
+      <button class="btn" id="swap" data-i="swap">⇄ Swap</button>
+    </div>
+    <div class="grid">
+      <div><h2 id="inT">Teks biasa</h2><textarea id="inp" data-p="ph" placeholder="Type here… e.g. xiao 1248"></textarea></div>
+      <div><h2 id="outT">Hasil sandi</h2><div class="out" id="out"></div></div>
+    </div>
+    <div class="row">
+      <button class="btn p" id="copy" data-i="copy">Copy result</button>
+      <button class="btn" id="dl" data-i="dl">Download .txt</button>
+      <button class="btn" id="clr" data-i="clr">Clear</button>
+      <span class="stat" id="stat"></span>
+    </div>
+    <p class="note" data-h="note1">Spasi antar kata ditulis “ / ”. Huruf dan angka lain di luar tabel (tanda baca, dll.) dibiarkan apa adanya. Dalam mode “Tanpa pemisah”, decoder mencoba menebak potongan kata secara otomatis, jadi hasilnya bisa ambigu.</p>
+  </div>
+  <div class="card"><h2 data-i="hist">History</h2><div class="hist" id="hist"><span class="stat" data-i="noHist">No history yet.</span></div></div>
+</section>
+
+<section class="panel" id="p-gen">
+  <div class="card">
+    <h2 data-i="genH">Random cipher generator</h2>
+    <p class="note" data-h="genNote" style="margin-top:0">Buat pesan acak lalu langsung dienkripsi ke Xiao’s Chiper Code, cocok untuk latihan atau teka-teki.</p>
+    <div class="row">
+      <label class="s"><span data-i="words">Words</span> <input type="number" id="gn" min="1" max="30" value="4" style="width:80px"></label>
+      <label class="s"><input type="checkbox" id="gnum" checked> <span data-i="withNum">include numbers</span></label>
+      <button class="btn p" id="gbtn" data-i="genBtn">🎲 Generate</button>
+    </div>
+    <h2 data-i="plain">Original text</h2><div class="out" id="gplain" style="min-height:48px"></div>
+    <h2 style="margin-top:12px" data-i="code">Cipher</h2><div class="out" id="gcode" style="min-height:48px"></div>
+    <div class="row"><button class="btn" id="gcopy" data-i="gcopy">Copy cipher</button><button class="btn" id="gsend" data-i="gsend">Send to Translator</button></div>
+  </div>
+</section>
+
+<section class="panel" id="p-num">
+  <div class="card">
+    <h2 data-i="nH">Number ⇄ cipher word</h2>
+    <div class="row"><input type="text" id="nin" inputmode="numeric" data-p="nPh" placeholder="Enter a number 1–9999, e.g. 1248"></div>
+    <div class="out" id="nout" style="min-height:48px"></div>
+    <p class="note" data-h="nNote">Aturan: 1000 = <b>decidecideci</b>, 100 = <b>decidecimal</b>, ratusan lain = kata angka diulang dua kali (200 = duoduo), puluhan memakai akhiran “cim”, dan satuan 8 menjadi “octo” bila digabung (1248 = decidecideci·duoduo·quacim·octo). Angka di atas 9999 atau berawalan 0 dibaca per digit.</p>
+    <h2 style="margin-top:12px" data-i="nrH">Cipher word → number</h2>
+    <input type="text" id="nrev" data-p="nrPh" placeholder="e.g. decidecideciduoduoquacimocto">
+    <div class="out" id="nrevout" style="min-height:48px;margin-top:8px"></div>
+  </div>
+</section>
+
+<section class="panel" id="p-tab">
+  <div class="card">
+    <input type="text" id="q" data-p="qPh" placeholder="Search a letter, number or cipher word…" style="margin-bottom:10px">
+    <h2 data-i="letters">Letters</h2><div class="tbl" id="tl"></div>
+    <h2 style="margin-top:14px" data-i="numbers">Numbers</h2><div class="tbl" id="tn"></div>
+    <p class="note" data-i="click">Click a box to copy its code.</p>
+  </div>
+</section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var L={a:'ath',b:'bng',c:'th',d:'yert',e:'r?',f:'aj',g:'ya',h:'tyt',i:'wg',j:'gw',k:'lem',l:'mal',m:'des',n:'numo',o:'1',p:'ra',q:'ar',r:'tei',s:'vo',t:'et',u:'v',v:'maj',w:'majaj',x:'iem',y:'erya',z:'yutta'};
+var ON=['','sol','duo','trip','quatro','qui','hexa','secti','oct','nano'];
+var TE={10:'deci',11:'solodexi',12:'dodeca',13:'tristaideka',14:'qudex',15:'quintadexia',16:'hexadecimal',17:'septidex',18:'octodexi',19:'nanodexia'};
+var TS={2:'duocimal',3:'tricim',4:'quacimal',5:'quindecimal',6:'timecimal',7:'septiximal',8:'octocimal',9:'nanoximaler'};
+var TH='decidecideci',HU='decidecimal';
+function strip(w){return w.replace(/(aler|al)$/,'');}
+function num(n){
+  var th=Math.floor(n/1000),h=Math.floor(n%1000/100),r=n%100,t=Math.floor(r/10),u=r%10,s='';
+  if(th)s+=(th===1?'':ON[th])+TH;
+  if(h)s+=h===1?HU:ON[h]+ON[h];
+  if(r){
+    if(r<10)s+=(s&&u===8)?'octo':ON[u];
+    else if(r<20)s+=TE[r];
+    else if(u)s+=strip(TS[t])+(u===8?'octo':ON[u]);
+    else s+=TS[t];
+  }
+  return s;
+}
+function encNumber(d){
+  if(d.length>4||d[0]==='0'||d==='0'){return d.split('').map(function(c){return c==='0'?'0':ON[+c];}).join('');}
+  return num(+d);
+}
+var R={}; // code -> char / number
+Object.keys(L).forEach(function(k){R[L[k]]={t:k};});
+var NUMS={};
+for(var i=1;i<=9999;i++){var c=num(i);if(!(c in NUMS))NUMS[c]=i;}
+function isNum(tok){return NUMS.hasOwnProperty(tok);}
+function lookup(tok){if(R[tok])return R[tok].t;if(isNum(tok))return String(NUMS[tok]);return null;}
+
+function encode(text,sep,up){
+  var words=text.toLowerCase().split(/\s+/).filter(Boolean);
+  var res=words.map(function(w){
+    var parts=[],m=w.match(/\d+|[a-z]|[^a-z\d]/g)||[];
+    m.forEach(function(x){
+      if(/^\d+$/.test(x))parts.push(encNumber(x));
+      else if(L[x])parts.push(L[x]);
+      else parts.push(x);
+    });
+    return parts.join(sep);
+  }).join(' / ');
+  return up?res.toUpperCase():res;
+}
+var MAXLEN=0;Object.keys(R).concat(Object.keys(NUMS)).forEach(function(k){if(k.length>MAXLEN)MAXLEN=k.length;});
+function parseWord(s){
+  var memo={};
+  function go(i){
+    if(i>=s.length)return[];
+    if(memo[i]!==undefined)return memo[i];
+    for(var len=Math.min(MAXLEN,s.length-i);len>=1;len--){
+      var tok=s.substr(i,len),v=lookup(tok);
+      if(v!==null){var rest=go(i+len);if(rest){memo[i]=[v].concat(rest);return memo[i];}}
+    }
+    memo[i]=null;return null;
+  }
+  var r=go(0);
+  if(r)return r.join('');
+  // fallback: passthrough unmatched chars
+  var out='',i=0;
+  while(i<s.length){var hit=false;
+    for(var len=Math.min(MAXLEN,s.length-i);len>=1;len--){var v=lookup(s.substr(i,len));if(v!==null){out+=v;i+=len;hit=true;break;}}
+    if(!hit){out+=s[i];i++;}
+  }
+  return out;
+}
+function decode(text,sep){
+  var words=text.toLowerCase().split(/\s*\/\s*/);
+  return words.map(function(w){
+    w=w.trim();if(!w)return'';
+    if(sep===''){return parseWord(w);}
+    return w.split(sep===' '?/\s+/:/-/).map(function(t){var v=lookup(t);return v!==null?v:t;}).join('');
+  }).join(' ');
+}
+
+var $=function(id){return document.getElementById(id);};
+var toastT;function toast(m){var t=$('toast');t.textContent=lang==='id'?m:(TOAST[m]||m);t.className='toast on';clearTimeout(toastT);toastT=setTimeout(function(){t.className='toast';},1400);}
+function copy(txt){
+  if(!txt){toast('Tidak ada yang disalin');return;}
+  try{navigator.clipboard.writeText(txt).then(function(){toast('Tersalin ✓');},function(){fb(txt);});}catch(e){fb(txt);}
+}
+function fb(txt){var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Tersalin ✓');}catch(e){toast('Gagal menyalin');}a.remove();}
+
+var hist=[],lastKey='',lang='en';
+function run(){
+  var enc=$('mode').value==='enc',sep=$('sep').value,txt=$('inp').value;
+  var r=txt.trim()?(enc?encode(txt,sep,$('upper').checked):decode(txt,sep)):'';
+  $('out').textContent=r;
+  $('inT').textContent=D[lang][enc?'inE':'inD'];
+  $('outT').textContent=D[lang][enc?'outE':'outD'];
+  $('stat').textContent=txt.trim()?txt.length+' → '+r.length+' '+D[lang].chars:'';
+  return r;
+}
+function addHist(){
+  var r=run(),i=$('inp').value.trim();if(!r||!i)return;
+  var key=$('mode').value+'|'+i;if(key===lastKey)return;lastKey=key;
+  hist.unshift({m:$('mode').value,i:i,o:r});if(hist.length>15)hist.pop();
+  var h=$('hist');h.textContent='';
+  hist.forEach(function(x){
+    var d=document.createElement('div');d.className='h';
+    var s=document.createElement('small');s.textContent=D[lang][x.m==='enc'?'hE':'hD'];
+    d.appendChild(s);d.appendChild(document.createElement('br'));
+    d.appendChild(document.createTextNode(x.i+'  →  '+x.o));
+    d.onclick=function(){$('mode').value=x.m;$('inp').value=x.i;run();};
+    h.appendChild(d);
+  });
+}
+var ht;$('inp').addEventListener('input',function(){run();clearTimeout(ht);ht=setTimeout(addHist,900);});
+['mode','sep','upper'].forEach(function(id){$(id).addEventListener('change',function(){run();addHist();});});
+$('swap').onclick=function(){var r=run();$('mode').value=$('mode').value==='enc'?'dec':'enc';$('inp').value=r;run();};
+$('copy').onclick=function(){copy($('out').textContent);};
+$('clr').onclick=function(){$('inp').value='';run();};
+$('dl').onclick=function(){
+  var r=$('out').textContent;if(!r){toast('Belum ada hasil');return;}
+  try{var a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(r);a.download='xiaos-chiper-code.txt';document.body.appendChild(a);a.click();a.remove();}catch(e){}
+  copy(r);
+};
+
+// tabs
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');});b.classList.add('on');
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on');});$('p-'+b.dataset.t).classList.add('on');
+};});
+
+// generator
+var WORDS=['xiao','bintang','rahasia','malam','angin','kopi','hujan','laut','cahaya','pelangi','roket','gunung','sandi','petir','bulan','awan','api','taman','pasir','kunci','mimpi','harta','senja','kabut'];
+var gtxt='';
+function gen(){
+  var n=Math.max(1,Math.min(30,+$('gn').value||4)),a=[];
+  for(var i=0;i<n;i++){var W=lang==='en'?WEN:WORDS;a.push(W[Math.floor(Math.random()*W.length)]);
+    if($('gnum').checked&&Math.random()<.35)a.push(String(1+Math.floor(Math.random()*9999)));}
+  gtxt=a.join(' ');$('gplain').textContent=gtxt;$('gcode').textContent=encode(gtxt,'-',false);
+}
+$('gbtn').onclick=gen;
+$('gcopy').onclick=function(){copy($('gcode').textContent);};
+$('gsend').onclick=function(){
+  if(!gtxt){gen();}
+  $('mode').value='dec';$('inp').value=$('gcode').textContent;$('sep').value='-';run();
+  document.querySelector('.tab[data-t="tr"]').click();
+};
+
+// numbers
+$('nin').addEventListener('input',function(){var v=this.value.replace(/\D/g,'');$('nout').textContent=v?encNumber(v):'';});
+$('nrev').addEventListener('input',function(){
+  var v=this.value.trim().toLowerCase();if(!v){$('nrevout').textContent='';return;}
+  var r=NUMS.hasOwnProperty(v)?String(NUMS[v]):D[lang].notNum;$('nrevout').textContent=r;
+});
+
+// table
+function cell(k,v){var d=document.createElement('div');d.className='cell';d.dataset.s=(k+' '+v).toLowerCase();
+  var a=document.createElement('b');a.textContent=k;var b=document.createElement('span');b.textContent=v;
+  d.appendChild(a);d.appendChild(b);d.onclick=function(){copy(v);};return d;}
+Object.keys(L).forEach(function(k){$('tl').appendChild(cell(k,L[k]));});
+for(var d=1;d<=9;d++)$('tn').appendChild(cell(String(d),ON[d]));
+for(var e=10;e<=19;e++)$('tn').appendChild(cell(String(e),TE[e]));
+for(var t=2;t<=9;t++)$('tn').appendChild(cell(String(t*10),TS[t]));
+$('tn').appendChild(cell('100',HU));$('tn').appendChild(cell('1000',TH));$('tn').appendChild(cell('1248',num(1248)));
+$('q').addEventListener('input',function(){var q=this.value.toLowerCase().trim();
+  document.querySelectorAll('.cell').forEach(function(c){c.style.display=(!q||c.dataset.s.indexOf(q)>-1)?'':'none';});});
+
+// theme
+var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+$('theme').onclick=function(){dark=!dark;document.documentElement.setAttribute('data-theme',dark?'dark':'light');};
+
+var WEN=['xiao','star','secret','night','wind','coffee','rain','ocean','light','rainbow','rocket','mountain','cipher','thunder','moon','cloud','fire','garden','sand','key','dream','treasure','sunset','mist'];
+var TOAST={'Tidak ada yang disalin':'Nothing to copy','Tersalin ✓':'Copied ✓','Gagal menyalin':'Copy failed','Belum ada hasil':'No result yet'};
+var D={en:{sub:'A cipher generator & translator by Xiao: letters and numbers up to 9999.',tTr:'Translator',tGen:'Generator',tNum:'Number Converter',tTab:'Code Table',mode:'Mode',enc:'Text → Cipher',dec:'Cipher → Text',sepL:'Letter separator',sepD:'Dash “-”',sepS:'Space',sepN:'No separator',upper:'UPPERCASE',swap:'⇄ Swap',ph:'Type here… e.g. xiao 1248',copy:'Copy result',dl:'Download .txt',clr:'Clear',note1:'Spaces between words are written as “ / ”. Characters outside the table (punctuation, etc.) are left unchanged. In “No separator” mode the decoder guesses word splits automatically, so results can be ambiguous.',hist:'History',noHist:'No history yet.',genH:'Random cipher generator',genNote:'Create a random message and encode it instantly with Xiao’s Chiper Code, great for practice or puzzles.',words:'Words',withNum:'include numbers',genBtn:'🎲 Generate',plain:'Original text',code:'Cipher',gcopy:'Copy cipher',gsend:'Send to Translator',nH:'Number ⇄ cipher word',nPh:'Enter a number 1–9999, e.g. 1248',nNote:'Rules: 1000 = <b>decidecideci</b>, 100 = <b>decidecimal</b>, other hundreds = the number word repeated twice (200 = duoduo), tens use the “cim” ending, and unit 8 becomes “octo” when combined (1248 = decidecideci·duoduo·quacim·octo). Numbers above 9999 or starting with 0 are read digit by digit.',nrH:'Cipher word → number',nrPh:'e.g. decidecideciduoduoquacimocto',qPh:'Search a letter, number or cipher word…',letters:'Letters',numbers:'Numbers',click:'Click a box to copy its code.',inE:'Plain text',inD:'Cipher text',outE:'Cipher result',outD:'Text result',chars:'characters',hE:'Encrypt',hD:'Decrypt',notNum:'(not a valid number)'},
+id:{sub:'Generator & translator sandi buatan Xiao: huruf, angka, sampai 9999.',tTr:'Translator',tGen:'Generator',tNum:'Konverter Angka',tTab:'Tabel Kode',mode:'Mode',enc:'Teks → Sandi',dec:'Sandi → Teks',sepL:'Pemisah huruf',sepD:'Tanda “-”',sepS:'Spasi',sepN:'Tanpa pemisah',upper:'HURUF BESAR',swap:'⇄ Tukar',ph:'Ketik di sini… contoh: xiao 1248',copy:'Salin hasil',dl:'Unduh .txt',clr:'Bersihkan',note1:'Spasi antar kata ditulis “ / ”. Karakter di luar tabel (tanda baca, dll.) dibiarkan apa adanya. Dalam mode “Tanpa pemisah”, decoder menebak potongan kata secara otomatis, jadi hasilnya bisa ambigu.',hist:'Riwayat',noHist:'Belum ada riwayat.',genH:'Generator sandi acak',genNote:'Buat pesan acak lalu langsung dienkripsi ke Xiao’s Chiper Code, cocok untuk latihan atau teka-teki.',words:'Jumlah kata',withNum:'sisipkan angka',genBtn:'🎲 Generate',plain:'Teks asli',code:'Sandi',gcopy:'Salin sandi',gsend:'Kirim ke Translator',nH:'Angka ⇄ kata sandi',nPh:'Masukkan angka 1–9999, mis. 1248',nNote:'Aturan: 1000 = <b>decidecideci</b>, 100 = <b>decidecimal</b>, ratusan lain = kata angka diulang dua kali (200 = duoduo), puluhan memakai akhiran “cim”, dan satuan 8 menjadi “octo” bila digabung (1248 = decidecideci·duoduo·quacim·octo). Angka di atas 9999 atau berawalan 0 dibaca per digit.',nrH:'Kata sandi → angka',nrPh:'mis. decidecideciduoduoquacimocto',qPh:'Cari huruf, angka, atau kata sandi…',letters:'Huruf',numbers:'Angka',click:'Klik sebuah kotak untuk menyalin kodenya.',inE:'Teks biasa',inD:'Teks sandi',outE:'Hasil sandi',outD:'Hasil teks',chars:'karakter',hE:'Enkripsi',hD:'Dekripsi',notNum:'(bukan angka valid)'}};
+function apply(){
+  var d=D[lang];document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i]').forEach(function(e){e.textContent=d[e.dataset.i];});
+  document.querySelectorAll('[data-h]').forEach(function(e){e.innerHTML=d[e.dataset.h];});
+  document.querySelectorAll('[data-p]').forEach(function(e){e.placeholder=d[e.dataset.p];});
+  $('theme').title=lang==='id'?'Ganti tema':'Toggle theme';
+  run();
+}
+$('lang').addEventListener('change',function(){lang=this.value;hist=[];lastKey='';apply();gen();});
+apply();
+gen();
+})();
+</script>
+</body>
+</html>
